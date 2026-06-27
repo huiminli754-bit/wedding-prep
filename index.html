@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>备婚助手</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <h1 id="header-title">💍 备婚助手</h1>
+    </header>
+
+    <!-- 首页 -->
+    <div class="page active" id="page-home">
+      <section class="countdown-section">
+        <div class="countdown-card">
+          <p class="countdown-label">距离婚礼还有</p>
+          <div class="countdown-number" id="countdown-days">--</div>
+          <p class="countdown-unit">天</p>
+          <input type="date" id="wedding-date" class="date-input">
+        </div>
+      </section>
+
+      <section class="quick-stats">
+        <div class="stat-card" onclick="switchTab('checklist')">
+          <div class="stat-number" id="stat-tasks">0/0</div>
+          <div class="stat-label">待办完成</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('budget')">
+          <div class="stat-number" id="stat-budget">¥0</div>
+          <div class="stat-label">已花费</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('guests')">
+          <div class="stat-number" id="stat-guests">0</div>
+          <div class="stat-label">宾客人数</div>
+        </div>
+      </section>
+
+      <!-- 近期待办 -->
+      <section class="upcoming-section">
+        <div class="section-title upcoming-toggle" onclick="toggleUpcoming()">
+          <span>📋 近期待办</span>
+          <span class="deleted-arrow" id="upcoming-arrow">▼</span>
+        </div>
+        <div id="upcoming-tasks"></div>
+      </section>
+    </div>
+
+    <!-- 待办清单页 -->
+    <div class="page" id="page-checklist">
+      <div class="page-content">
+        <div class="checklist-header">
+          <div class="checklist-progress">
+            <div class="progress-text">完成进度: <strong id="progress-text">0/0</strong></div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+          <button class="reset-btn" id="reset-checklist-btn">重置清单</button>
+        </div>
+        <div class="add-task-form">
+          <input type="text" id="task-input" placeholder="输入待办事项名称..." class="add-input">
+          <div class="add-task-row2">
+            <input type="text" id="task-stage" list="stage-list" placeholder="阶段/大标题" class="add-input">
+            <datalist id="stage-list"></datalist>
+            <input type="text" id="task-category" placeholder="分类名称（可不填）" class="add-input">
+            <button id="add-task-btn" class="add-btn">添加</button>
+          </div>
+        </div>
+        <div id="checklist-container"></div>
+
+        <div class="deleted-section">
+          <div class="deleted-header" onclick="toggleDeletedList()">
+            <span>🗑️ 已删除 <span id="deleted-count">0</span> 项</span>
+            <span class="deleted-arrow" id="deleted-arrow">▶</span>
+          </div>
+          <div class="deleted-body hidden" id="deleted-body">
+            <div id="deleted-list"></div>
+            <button class="clear-deleted-btn" id="clear-deleted-btn">清空已删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 预算管理页 -->
+    <div class="page" id="page-budget">
+      <div class="page-content">
+        <div class="budget-overview">
+          <div class="budget-total">
+            <span class="budget-label">总预算</span>
+            <div class="budget-input-row">
+              <span>¥</span>
+              <input type="number" id="total-budget" placeholder="设置总预算" class="budget-total-input">
+            </div>
+          </div>
+          <div class="budget-bar-container">
+            <div class="budget-bar" id="budget-bar"></div>
+          </div>
+          <div class="budget-summary">
+            <span>已花费: <strong id="spent-amount">¥0</strong></span>
+            <span>剩余: <strong id="remain-amount">¥0</strong></span>
+          </div>
+        </div>
+
+        <!-- 分类饼图 -->
+        <div class="budget-chart-section" id="budget-chart-section" style="display:none;">
+          <div class="section-title">📊 支出分布</div>
+          <canvas id="budget-chart" width="300" height="300"></canvas>
+          <div id="chart-legend"></div>
+        </div>
+
+        <div class="add-expense-form">
+          <div class="add-expense-row1">
+            <input type="text" id="expense-name" placeholder="支出项目名称" class="add-input">
+            <input type="number" id="expense-amount" placeholder="金额" class="add-input short">
+          </div>
+          <div class="add-expense-row2">
+            <select id="expense-category" class="add-select">
+              <option value="婚宴酒店">婚宴酒店</option>
+              <option value="婚庆布置">婚庆布置</option>
+              <option value="四大金刚">四大金刚</option>
+              <option value="婚纱照">婚纱照</option>
+              <option value="首饰珠宝">首饰珠宝</option>
+              <option value="服装鞋包">服装鞋包</option>
+              <option value="烟酒喜糖">烟酒喜糖</option>
+              <option value="婚车交通">婚车交通</option>
+              <option value="红包礼金">红包礼金</option>
+              <option value="蜜月旅行">蜜月旅行</option>
+              <option value="其他">其他</option>
+            </select>
+            <button id="add-expense-btn" class="add-btn">添加</button>
+          </div>
+        </div>
+        <div id="expense-list"></div>
+      </div>
+    </div>
+
+    <!-- 宾客管理页 -->
+    <div class="page" id="page-guests">
+      <div class="page-content">
+        <div class="guest-stats">
+          <div class="guest-stat-item">
+            <div class="guest-stat-num" id="guest-total">0</div>
+            <div class="guest-stat-label">总人数</div>
+          </div>
+          <div class="guest-stat-item">
+            <div class="guest-stat-num" id="guest-confirmed">0</div>
+            <div class="guest-stat-label">已确认</div>
+          </div>
+          <div class="guest-stat-item">
+            <div class="guest-stat-num" id="gift-total">¥0</div>
+            <div class="guest-stat-label">礼金总额</div>
+          </div>
+        </div>
+
+        <div class="add-guest-form">
+          <div class="add-bar">
+            <input type="text" id="guest-name" placeholder="宾客姓名" class="add-input">
+            <select id="guest-side" class="add-select">
+              <option value="男方">男方</option>
+              <option value="女方">女方</option>
+            </select>
+            <input type="number" id="guest-table" placeholder="桌号" class="add-input table-input">
+            <button id="add-guest-btn" class="add-btn">添加</button>
+          </div>
+        </div>
+
+        <div class="guest-filter">
+          <button class="filter-btn active" data-filter="all">全部</button>
+          <button class="filter-btn" data-filter="男方">男方</button>
+          <button class="filter-btn" data-filter="女方">女方</button>
+          <button class="filter-btn" data-filter="confirmed">已确认</button>
+        </div>
+
+        <div id="guest-list"></div>
+      </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="tab-bar">
+      <div class="tab-item active" data-tab="home">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-text">首页</span>
+      </div>
+      <div class="tab-item" data-tab="checklist">
+        <span class="tab-icon">✅</span>
+        <span class="tab-text">待办</span>
+      </div>
+      <div class="tab-item" data-tab="budget">
+        <span class="tab-icon">💰</span>
+        <span class="tab-text">预算</span>
+      </div>
+      <div class="tab-item" data-tab="guests">
+        <span class="tab-icon">👥</span>
+        <span class="tab-text">宾客</span>
+      </div>
+    </nav>
+  </div>
+
+  <script src="js/checklist-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
